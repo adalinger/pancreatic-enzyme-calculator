@@ -20,19 +20,22 @@
           integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
           crossorigin="anonymous">
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-            'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
         main.container {
             max-width: 480px;
         }
 
         input {
             font-variant-numeric: tabular-nums;
+        }
+
+        .form-control {
+            min-height: 44px;
+        }
+
+        .result-card {
+            position: sticky;
+            top: 0.5rem;
+            z-index: 10;
         }
 
         .food-column {
@@ -44,10 +47,10 @@
             display: none;
         }
 
-        .remove-food-btn, .remove-food-spacer {
-            width: 38px;
-            height: 38px;
-            flex: 0 0 38px;
+        .icon-btn, .remove-food-btn, .remove-food-spacer {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
         }
 
         #neededEnzymeUnits {
@@ -71,7 +74,9 @@
 <dialog id="infoDialog" class="border-0 rounded-3 p-0 shadow" aria-labelledby="infoDialogLabel">
     <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
         <h2 class="h5 mb-0" id="infoDialogLabel">Hinweise</h2>
-        <button type="button" class="btn-close" id="closeInfoBtn" aria-label="Schließen"></button>
+        <form method="dialog">
+            <button class="btn-close" aria-label="Schließen"></button>
+        </form>
     </div>
     <div class="p-3">
         <p>
@@ -88,8 +93,8 @@
     <header class="d-flex align-items-center justify-content-between mb-3">
         <h1 class="h3 mb-0">Pankreatin-Rechner</h1>
         <button type="button"
-                class="btn btn-link link-secondary rounded-circle d-flex align-items-center justify-content-center p-0"
-                style="width: 38px; height: 38px;" id="openInfoBtn" aria-label="Hinweise zur Nutzung">
+                class="btn btn-link link-secondary rounded-circle d-flex align-items-center justify-content-center p-0 icon-btn"
+                id="openInfoBtn" aria-label="Hinweise zur Nutzung">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"
                  aria-hidden="true">
                 <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
@@ -97,6 +102,15 @@
             </svg>
         </button>
     </header>
+
+    <div class="result-card mb-3 p-3 rounded-3 bg-primary-subtle shadow-sm" aria-live="polite">
+        <div id="resultValue" class="d-none">
+            <div>Erforderliche Enzymeinheiten</div>
+            <div class="fw-bold text-primary-emphasis" id="neededEnzymeUnits"></div>
+        </div>
+        <div class="small text-body-secondary" id="resultDetails">Lebensmittel eingeben, um Einheiten zu berechnen.
+        </div>
+    </div>
 
     <form id="calculatorForm" novalidate>
         <div class="mb-3">
@@ -107,8 +121,8 @@
         </div>
 
         <div class="d-flex gap-2 align-items-end mb-2" aria-hidden="true">
-            <div class="food-column">Gramm Fett in 100 g Lebensmittel</div>
-            <div class="food-column">Gegessene Gramm Lebensmittel</div>
+            <div class="food-column">Fett / 100 g</div>
+            <div class="food-column">Menge (g)</div>
             <div class="remove-food-spacer"></div>
         </div>
 
@@ -116,25 +130,27 @@
             <!-- food rows inserted by calculator.js -->
         </div>
 
-        <div class="d-flex gap-2 mb-2">
-            <button type="button" class="btn btn-outline-primary w-50 text-nowrap" id="addFoodBtn">+ Lebensmittel
-            </button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary w-50 text-nowrap" id="addFoodBtn">+ Lebensmittel</button>
             <button type="button" class="btn btn-outline-secondary w-50" id="newMealBtn">Zurücksetzen</button>
         </div>
-        <button type="submit" class="btn btn-primary w-100">Berechnen</button>
     </form>
-
-    <div class="mt-4 p-3 rounded-3 bg-primary-subtle" aria-live="polite">
-        <div>Erforderliche Enzymeinheiten</div>
-        <div class="fw-bold text-primary-emphasis" id="neededEnzymeUnits">–</div>
-        <div class="small text-body-secondary" id="resultDetails">Bitte Werte eingeben.</div>
-    </div>
-
-    <footer class="mt-4">
-        <small class="text-body-secondary">Nutzung auf eigene Verantwortung.</small>
-    </footer>
 </main>
 
-<script src="./calculator.js?v=2"></script>
+<template id="foodRowTemplate">
+    <div class="d-flex gap-2 align-items-start mb-3 food-row">
+        <div class="food-column">
+            <input type="text" inputmode="decimal" autocomplete="off" class="form-control grams-fat-per-100g-food">
+            <div class="invalid-feedback"></div>
+        </div>
+        <div class="food-column">
+            <input type="text" inputmode="decimal" autocomplete="off" class="form-control eaten-grams-food">
+            <div class="invalid-feedback"></div>
+        </div>
+        <button type="button" class="btn btn-outline-secondary remove-food-btn p-0">&times;</button>
+    </div>
+</template>
+
+<script src="./calculator.js?v=3"></script>
 </body>
 </html>
